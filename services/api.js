@@ -5,6 +5,22 @@ const apiBaseUrl = configuredApiUrl
     ? ''
     : 'https://backend.kbnet.si';
 
+export async function checkHealth() {
+  try {
+    const response = await fetch(`${apiBaseUrl}/api/health`, {
+      credentials: 'omit'
+    });
+    if (!response.ok) {
+      return false;
+    }
+
+    const health = await response.json();
+    return health.status === 'ok';
+  } catch {
+    return false;
+  }
+}
+
 export async function login(username, password) {
   let response;
 
