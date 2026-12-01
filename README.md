@@ -4,6 +4,17 @@ JavaScript web client for Seminar. It is designed to run on
 `https://seminar.kbnet.si` and call the backend at
 `https://backend.kbnet.si`.
 
+## Source layout
+
+- `index.html` - Vite application shell.
+- `src/main.js` - application entry point and global styles.
+- `src/pages/login/` - login screen view and page behavior.
+- `src/components/` - reusable interface components.
+- `src/services/` - backend API integration.
+- `src/repositories/` - client-side session state.
+- `src/styles/` - application stylesheets.
+- `public/` - static assets served without bundling.
+
 ## Development
 
 Requirements: Node.js and npm.
