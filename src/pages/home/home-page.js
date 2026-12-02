@@ -1,5 +1,6 @@
-import { getSession } from '../../repositories/session-repository.js';
-import { loadHomeData } from '../../services/api-client.js';
+import { clearSession, getSession } from '../../repositories/session-repository.js';
+import { loadHomeData, logout } from '../../services/api-client.js';
+import { mountLoginPage } from '../login/login-page.js';
 
 export function mountHomePage(root) {
   const session = getSession();
@@ -20,11 +21,17 @@ export function mountHomePage(root) {
               </svg>
               <span class="friend-request-badge" id="friend-request-badge" hidden></span>
             </button>
-            <button class="home-action" id="settings-button" type="button" aria-label="Settings" title="Settings">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="currentColor" fill-rule="evenodd" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.39.12-.59l-1.92-3.32c-.12-.2-.36-.27-.57-.19l-2.39.96c-.5-.38-1.03-.7-1.62-.94L14.4 2.81a.47.47 0 0 0-.46-.39h-3.84a.47.47 0 0 0-.46.39l-.36 2.54c-.59.24-1.12.56-1.62.94l-2.39-.96c-.21-.08-.45-.01-.57.19L2.78 8.91c-.12.2-.07.45.12.59l2.03 1.58c-.05.3-.07.62-.07.94 0 .32.02.64.07.94L2.9 14.54c-.18.14-.23.39-.12.59l1.92 3.32c.12.2.36.27.57.19l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.22.24.39.46.39h3.84c.22 0 .42-.17.46-.39l.36-2.54c.59-.24 1.12-.56 1.62-.94l2.39.96c.21.08.45.01.57-.19l1.92-3.32c.12-.2.07-.45-.12-.59l-2.03-1.58ZM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2Z" />
-              </svg>
-            </button>
+            <div class="home-settings">
+              <button class="home-action" id="settings-button" type="button" aria-label="Settings" title="Settings" aria-haspopup="menu" aria-expanded="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" fill-rule="evenodd" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.39.12-.59l-1.92-3.32c-.12-.2-.36-.27-.57-.19l-2.39.96c-.5-.38-1.03-.7-1.62-.94L14.4 2.81a.47.47 0 0 0-.46-.39h-3.84a.47.47 0 0 0-.46.39l-.36 2.54c-.59.24-1.12.56-1.62.94l-2.39-.96c-.21-.08-.45-.01-.57.19L2.78 8.91c-.12.2-.07.45.12.59l2.03 1.58c-.05.3-.07.62-.07.94 0 .32.02.64.07.94L2.9 14.54c-.18.14-.23.39-.12.59l1.92 3.32c.12.2.36.27.57.19l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.22.24.39.46.39h3.84c.22 0 .42-.17.46-.39l.36-2.54c.59-.24 1.12-.56 1.62-.94l2.39.96c.21.08.45.01.57-.19l1.92-3.32c.12-.2.07-.45-.12-.59l-2.03-1.58ZM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2Z" />
+                </svg>
+              </button>
+              <div class="home-settings-menu" id="settings-menu" role="menu" hidden>
+                <button class="home-settings-menu-item" id="settings-unavailable-button" type="button" role="menuitem" disabled>Settings coming soon</button>
+                <button class="home-settings-menu-item" id="logout-button" type="button" role="menuitem">Log out</button>
+              </div>
+            </div>
           </div>
         </div>
       </header>
@@ -72,8 +79,30 @@ export function mountHomePage(root) {
     notice.textContent = 'Friend requests are not available in the browser yet.';
   });
 
-  root.querySelector('#settings-button').addEventListener('click', function() {
-    notice.textContent = 'Settings are not available in the browser yet.';
+  const settingsButton = root.querySelector('#settings-button');
+  const settingsMenu = root.querySelector('#settings-menu');
+  settingsButton.addEventListener('click', function() {
+    settingsMenu.hidden = !settingsMenu.hidden;
+    settingsButton.setAttribute('aria-expanded', String(!settingsMenu.hidden));
+    notice.textContent = '';
+  });
+
+  root.querySelector('#logout-button').addEventListener('click', async function(event) {
+    const button = event.currentTarget;
+    button.disabled = true;
+    button.textContent = 'Logging out…';
+
+    let message = 'You have been logged out.';
+    try {
+      await logout(session.token);
+    } catch (error) {
+      message = `Signed out on this device, but server sign-out could not be confirmed. ${error.message}`;
+    }
+
+    clearSession();
+    mountLoginPage(root, function() {
+      mountHomePage(root);
+    }, message);
   });
 
   loadState.addEventListener('click', function(event) {

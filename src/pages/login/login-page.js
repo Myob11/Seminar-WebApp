@@ -2,7 +2,7 @@ import { checkHealth, login } from '../../services/api-client.js';
 import { saveSession } from '../../repositories/session-repository.js';
 import { renderLoginView } from './login-view.js';
 
-export function mountLoginPage(root, onLoginSuccess) {
+export function mountLoginPage(root, onLoginSuccess, initialMessage = '') {
   root.innerHTML = renderLoginView();
 
   const form = root.querySelector('#login-form');
@@ -12,6 +12,10 @@ export function mountLoginPage(root, onLoginSuccess) {
   const serverStatus = root.querySelector('#server-status');
   const formMessage = root.querySelector('#form-message');
   const submitButton = root.querySelector('#submit-button');
+
+  if (initialMessage) {
+    showMessage(initialMessage, 'info');
+  }
 
   checkHealth().then(function(isHealthy) {
     serverStatus.classList.remove('checking');
