@@ -54,3 +54,46 @@ export async function login(username, password) {
 
   return body;
 }
+
+export async function loadHomeData(token) {
+  const [friends, conversations, friendRequests] = await Promise.all([
+    authenticatedGet('/api/friends', token),
+    authenticatedGet('/api/conversations/direct', token),
+    authenticatedGet('/api/friends/requests/incoming', token)
+  ]);
+
+  if (!Array.isArray(friends) || !Array.isArray(conversations) || !Array.isArray(friendRequests)) {
+    throw new Error('Seminar returned invalid home screen data.');
+  }
+
+  return { friends, conversations, friendRequests };
+}
+
+async function authenticatedGet(path, token) {
+  let response;
+  try {
+    response = await fetch(`${apiBaseUrl}${path}`, {
+      headers: {
+        Authorization: `Bearer ${token}`
+      },
+      credentials: 'omit'
+    });
+  } catch {
+    throw new Error('Could not reach Seminar. Check your connection and try again.');
+  }
+
+  let body;
+  try {
+    body = await response.json();
+  } catch {
+    if (response.ok) {
+      throw new Error('Seminar returned an unexpected response. Please try again later.');
+    }
+  }
+
+  if (!response.ok) {
+    throw new Error(body?.error?.message || `Request failed (${response.status}).`);
+  }
+
+  return body;
+}

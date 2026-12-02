@@ -9,6 +9,7 @@ JavaScript web client for Seminar. It is designed to run on
 - `index.html` - Vite application shell.
 - `src/main.js` - application entry point and global styles.
 - `src/pages/login/` - login screen view and page behavior.
+- `src/pages/home/` - authenticated home screen with conversation and friend search.
 - `src/components/` - reusable interface components.
 - `src/services/` - backend API integration.
 - `src/repositories/` - client-side session state.

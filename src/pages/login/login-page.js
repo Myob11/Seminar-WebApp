@@ -2,7 +2,7 @@ import { checkHealth, login } from '../../services/api-client.js';
 import { saveSession } from '../../repositories/session-repository.js';
 import { renderLoginView } from './login-view.js';
 
-export function mountLoginPage(root) {
+export function mountLoginPage(root, onLoginSuccess) {
   root.innerHTML = renderLoginView();
 
   const form = root.querySelector('#login-form');
@@ -53,15 +53,20 @@ export function mountLoginPage(root) {
     }
 
     setLoading(true);
+    let authenticated = false;
     try {
       const session = await login(username, password);
       saveSession(session);
       passwordInput.value = '';
-      showMessage(`You're signed in as @${session.user.username}.`, 'success');
+      authenticated = true;
     } catch (error) {
       showMessage(error.message, 'error');
     } finally {
       setLoading(false);
+    }
+
+    if (authenticated) {
+      onLoginSuccess();
     }
   });
 
